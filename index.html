@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Narmada - River Awareness Assistant</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#1a1a1a;line-height:1.4}
+header{background:#00695c;color:#fff;padding:16px 20px}header h1{margin:0;font-size:1.4rem}header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:8px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.note{font-size:.85rem;background:#fff8e1;border-left:4px solid #f0b400;padding:8px 12px;border-radius:4px}
+#chat{height:300px;overflow:auto;background:#fafcfd;border:1px solid #eee;border-radius:6px;padding:10px}
+.me{text-align:right;color:#1d4e89;margin:6px 0}.bot{margin:6px 0}
+.row{display:flex;gap:8px;margin-top:10px}input{flex:1;padding:8px;border:1px solid #bbb;border-radius:6px;font-size:1rem}
+button{background:#00695c;color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer}
+.chips button{background:#e0f2f1;color:#00695c;margin:4px 4px 0 0}
+</style>
+</head>
+<body>
+<header>
+<h1>River Awareness Assistant</h1>
+<p>Project Narmada - simple answers about keeping the river clean</p>
+</header>
+<main>
+<div class="card note">This assistant works offline with a short list of topics. It is not an official source. For official rules, ask the municipal or pollution control office.</div>
+
+<div class="card">
+<div id="chat"></div>
+<div class="row"><input id="q" placeholder="Ask about plastic, sewage, reporting..." maxlength="200"><button id="send">Ask</button></div>
+<div class="chips" id="chips"></div>
+</div>
+</main>
+<script>
+const faq = [
+  {k:['plastic','bottle','bag','polythene'], a:'Plastic bags and bottles should go in a dry-waste bin, never into the river or drains. Plastic can stay in water for years and can trap fish and birds.'},
+  {k:['sewage','sewer','toilet','waste water','wastewater'], a:'Untreated sewage is one of the main causes of river pollution. Households should be connected to the sewer line. If you see an open pipe or drain pouring into the river, report it.'},
+  {k:['report','complain','complaint'], a:'Use the River Pollution Report page in this project, or tell the local municipal office with the place, the date and what you saw. Do not put your personal details in public posts.'},
+  {k:['smell','foam','colour','color','dead fish','fish'], a:'Bad smell, foam, colour change or dead fish can point to sewage or chemical discharge. Keep your distance, do not touch the water, and report it with the place and time.'},
+  {k:['clean','cleanup','clean up','volunteer','help'], a:'You can help by not dumping flowers, idols, clothes or garbage in the water, by using a bin at the ghat, and by joining a supervised clean-up drive if your school or ward runs one.'},
+  {k:['swim','bath','bathe','drink','safe'], a:'Do not drink river water without treatment. Check local advice before bathing, especially after heavy rain or when the water looks or smells wrong.'},
+  {k:['soil','construction','sand','mining','debris'], a:'Soil, sand and construction debris dumped near the river can block flow and carry silt into the water. Report dumping near the banks to the local office.'},
+  {k:['what is','about','river','narmada'], a:'The Narmada is a major river. Protecting it means stopping untreated waste from entering it, keeping banks clean, and using data to find the worst spots.'}
+];
+const fallback = 'I do not have an answer for that yet. Try words like plastic, sewage, report, smell or clean-up.';
+
+const chat = document.getElementById('chat');
+function add(who, text){
+  const d = document.createElement('div');
+  d.className = who; d.textContent = text; chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+}
+function answer(q){
+  const t = q.toLowerCase();
+  const hit = faq.find(f => f.k.some(w => t.includes(w)));
+  return hit ? hit.a : fallback;
+}
+function ask(q){
+  q = q.trim(); if (!q) return;
+  add('me', q); add('bot', answer(q));
+}
+document.getElementById('send').onclick = () => { ask(document.getElementById('q').value); document.getElementById('q').value = ''; };
+document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('send').click(); });
+const starters = ['What about plastic?','Sewage in the river','How do I report?','Bad smell in the water'];
+document.getElementById('chips').innerHTML = starters.map(s => `<button>${s}</button>`).join('');
+document.getElementById('chips').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
+add('bot', 'Hello. Ask me a question about keeping the Narmada clean.');
+</script>
+</body>
+</html>
